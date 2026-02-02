@@ -1,0 +1,50 @@
+# =========================
+# Build Outputs
+# =========================
+bin/
+target/
+out/
+*.class
+*.log
+
+# =========================
+# Environment / Secrets
+# =========================
+.env
+
+# =========================
+# VS Code
+# =========================
+.vscode/
+
+# =========================
+# Eclipse
+# =========================
+.metadata/
+.classpath
+.project
+.settings/
+
+# =========================
+# IntelliJ IDEA
+# =========================
+.idea/
+*.iml
+*.iws
+
+# =========================
+# JavaFX / Tooling Cache
+# =========================
+.javafx/
+
+# =========================
+# OS Generated Files
+# =========================
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# =========================
+# Temporary / Generated Files
+# =========================
+src/sources.txt
