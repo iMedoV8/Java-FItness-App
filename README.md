@@ -1,131 +1,86 @@
-# Intelligent Fitness & Nutrition Planner
+# 🎯 Intelligent Fitness & Nutrition Planner (JavaFX)
 
-An advanced, scientifically-grounded Java application designed to function as an automated personal trainer and nutritionist. This system leverages principles of progressive overload, volume management, and energy balance to generate hyper-personalized fitness and diet plans.
+An advanced, scientifically-grounded Java application designed to function as an automated personal trainer and nutritionist. This system leverages principles of progressive overload, volume management, and energy balance to generate hyper-personalized fitness and diet plans. Built with a modern JavaFX GUI and a robust MS SQL Server backend.
 
 ---
 
-## 🚀 Core Features & Algorithms
+## ✨ Key Features & Algorithms
 
-### 1. 🏋️‍♂️ The Workout Generation Engine
-The heart of the application is a sophisticated `PlanBuilder` (Builder Pattern) that constructs workouts dynamically rather than using static templates.
+### 🏋️‍♂️ 1. The Workout Generation Engine
+The heart of the application is a sophisticated `PlanBuilder` (Builder Pattern) that constructs workouts dynamically based on user goals and fitness levels.
 
 *   **Smart Split Architecture (A-F Rotations)**:
-    *   **Full Body**: For high-frequency training (up to 6 days), the engine generates up to 6 distinct templates (A through F). This ensures that while every session is "Full Body," the emphasis shifts (e.g., *Day A: Quad Bias*, *Day B: Hinge/Glute Bias*, *Day C: Upper Power*). This prevents overuse injuries and maximizes systemic recovery.
-    *   **Upper/Lower**: Implements an A/B/C rotation pair system to balance Strength (A), Hypertrophy (B), and Endurance/Stability (C) phases within a single week.
-    *   **Anterior/Posterior**: Rotates between Push-Dominant and Pull-Dominant sessions with varying intensity curves.
+    *   **Full Body**: Generates up to 6 distinct templates (A-F) for high-frequency training, shifting emphasis (e.g., *Quad Bias* vs. *Upper Power*) to maximize recovery.
+    *   **Upper/Lower**: Implements A/B/C rotations to balance Strength, Hypertrophy, and Stability within a single week.
+*   **Scientific Volume Logic**: Muscles are targeted 2-3x/week with strict volume caps (Max 27 exercises/week) to prevent overtraining.
+*   **Equipment Aware**: Adapts plan generation based on available equipment (Home vs. Gym).
 
-*   **Volume & Frequency Logic**:
-    *   **Frequency Cap**: Ensures muscles are hit at optimal frequencies (2-3x/week for naturals) but safeguards against "junk volume" by strictly capping weekly exercises (Max 27/week).
-    *   **Automatic Scaling**: 
-        *   *Beginner*: Higher reps, stable compounds, lower variation.
-        *   *Advanced*: Lower reps, complex isolations, higher strategic variation.
-
-*   **Equipment Aware**: The selector algorithm filters exercises based on available equipment (Home vs. Gym profile settings).
-
-### 2. 🥗 Adaptive Nutrition System
+### 🥗 2. Adaptive Nutrition System
 Unlike static calorie calculators, this system "learns" from the user's metabolism.
 
-*   **Baseline Calculation**: Uses the Mifflin-St Jeor equation modulated by activity level (TDEE).
-*   **Goal-Specific Offsets**:
-    *   *Weight Loss*: aggressive but safe deficits (-500 kcal).
-    *   *Muscle Gain*: lean surplus (+300 kcal) to minimize fat gain.
-*   **The Adaptive Algorithm**:
-    *   The system tracks **Weekly Average Weight**, not daily fluctuations.
-    *   It compares `Current Week Avg` vs `Previous 2 Weeks Avg`.
-    *   **Logic**: If weight loss stalls (enters a plateau) for >2 weeks, the system automatically subtracts calories (e.g., -100kcal) dynamically without user intervention.
+*   **TDEE Baseline**: Mifflin-St Jeor equation modulated by activity level.
+*   **Metabolic Adaptation**: Tracks **Weekly Average Weight** (not daily swings) and compares trends over 2 weeks.
+*   **Automatic Plateaus Fix**: Subtracts calories dynamically if weight loss stalls for >2 weeks.
 
-### 3. � Robust Progress Tracking
-*   **Data Persistence**: All metrics are stored in a relational SQL database.
-*   **Trend Analysis**: Focuses on long-term trends by calculating rolling averages, removing water-weight noise from decision making.
+### 📊 3. Robust Progress Tracking
+*   **Relational Persistence**: All data is securely stored in MS SQL Server.
+*   **Rolling Averages**: Removes "water-weight noise" from progress tracking to provide accurate metabolic feedback.
 
 ---
 
 ## 🛠️ Technical Architecture
 
-### Tech Stack
-*   **Language**: Java SE 21 (Modular, Strong Typing)
-*   **Database**: Microsoft SQL Server (2019/2022)
-*   **Connectivity**: JDBC (Java Database Connectivity)
-*   **Versioning**: Git
+### Core Tech Stack
+*   **Language**: Java SE 21+
+*   **UI Framework**: JavaFX 25.0.1
+*   **Database**: Microsoft SQL Server
+*   **Persistence**: JDBC (Custom Repository Layer)
 
-### Design Principles
-*   **OOP Principles**: Heavy use of Encapsulation (Domain models), Inheritance (`DietPlan` -> `WeightLossPlan`), and Polymorphism.
-*   **Design Patterns**:
-    *   **Builder Pattern**: `PlanBuilder` for constructing complex `WorkoutPlan` objects.
-    *   **Strategy Pattern**: `IDietPlan` implementations allow swapping nutrition strategies at runtime.
-    *   **Repository Pattern**: `UserRepository`, `BodyWeightRepository` decouple business logic from SQL queries.
-    *   **Dependency Injection**: Service classes (e.g., `WeightTracker`) receive their dependencies, improving testability.
+### Professional Design Patterns
+*   **Builder Pattern**: Complex `WorkoutPlan` construction.
+*   **Strategy Pattern**: Swappable `IDietPlan` algorithms.
+*   **Repository Pattern**: DAO layer decouples business logic from SQL.
+*   **Singleton Pattern**: Global `DatabaseConnection` management.
 
 ### Project Structure
 ```text
-src/
-├── app/
-│   ├── Main.java                 # Application Entry Point & UI Controller
-│   └── util/                     # Input validation and console formatting utilities
-├── model/
-│   ├── user/                     # User Domain
-│   │   ├── domain/               # POJOs: User, Profile
-│   │   ├── repository/           # SQL DAO: UserRepository
-│   │   └── enums/                # GoalType, FitnessLevel
-│   ├── workout/                  # Workout Engine
-│   │   ├── domain/               # POJOs: WorkoutPlan, WorkoutDay, ExerciseEntry
-│   │   ├── service/              # Logic: WorkoutService (Facade)
-│   │   │   └── components/       # Internal logic components:
-│   │   │       ├── construction/ # PlanBuilder (The generation logic)
-│   │   │       ├── selection/    # ExerciseSelector (Filtering logic)
-│   │   │       └── optimization/ # VolumeCalculator, RecoveryManager
-│   │   └── enums/                # MuscleGroup, ExerciseLibrary
-│   ├── nutrition/                # Nutrition Engine
-│   │   ├── domain/               # Strategy classes: WeightLossPlan, etc.
-│   │   └── logic/                # AdaptiveDietManager, CalorieCalculator
-│   └── trackbodyweight/          # Tracking Subsystem
-│       ├── domain/               # BodyWeightEntry
-│       ├── repository/           # BodyWeightRepository
-│       └── service/              # WeightTracker (Manager)
-└── test/                         # Unit and Integration Tests
+WholeProject/
+├── src/
+│   ├── app/                # Main Application & Session Management
+│   ├── config/             # DB Configuration & Properties
+│   ├── model/              # Core Domain Logic (Nutrition, Workout, User)
+│   └── view/               # JavaFX Controllers, FXML, and Stylesheets
+├── lib/                    # All JAR dependencies (JavaFX, JDBC)
+├── DATABASE_SETUP.sql       # SQL Schema Definition
+├── run_app.bat             # Primary Build & Run Script
+└── setup_javafx.bat        # Environment Setup Utility
 ```
 
 ---
 
-## ⚙️ Installation & Setup Guide
+## ⚙️ Installation & Setup
 
-### 1. Database Configuration
-You must have MS SQL Server installed.
-1.  Open your SQL Management Studio (SSMS).
-2.  Execute the `setup_script.sql` (located in project root) to generate the schema:
-    ```sql
-    CREATE DATABASE FitnessDB;
-    -- (Tables for Users, Profiles, WorkoutPlans, NutritionPlans, BodyWeight)
-    ```
-3.  Ensure your SQL Browser service is running for TCP/IP connections.
+### 1. Database Setup
+1.  Open **SQL Server Management Studio (SSMS)**.
+2.  Open and execute the [`DATABASE_SETUP.sql`](file:///c:/Users/nuket/Desktop/Week%2012%20Project/WholeProject/DATABASE_SETUP.sql) script.
+3.  This creates the `FitnessApp` database and all 12 required tables.
 
-### 2. Application Configuration
-1.  Navigate to `src/model/user/repository/UserRepository.java` (and other Repositories).
-2.  Update the **DB_URL** constant if needed:
-    ```java
-    private static final String DB_URL = "jdbc:sqlserver://localhost:1433;databaseName=FitnessDB;integratedSecurity=true;encrypt=true;trustServerCertificate=true;";
-    ```
+### 2. Configuration
+1.  Verify the connection details in `src/config/db.properties`.
+2.  Default: `localhost:1433` with `sa` user.
 
 ### 3. Build & Run
-**Using VS Code / IntelliJ**:
-1.  Open the `WholeProject` folder.
-2.  Verify the `lib` folder contains the `mssql-jdbc` jar file.
-3.  Add the jar to your classpath.
-4.  Run `src/app/Main.java`.
+The easiest way to run the project is using the provided automation scripts:
 
-**Using Command Line**:
-```bash
-# Navigate to src
-javac -cp ".;../lib/mssql-jdbc.jar" app/Main.java
-java -cp ".;../lib/mssql-jdbc.jar" app.Main
-```
+1.  **First Time**: Run [`setup_javafx.bat`](file:///c:/Users/nuket/Desktop/Week%2012%20Project/WholeProject/setup_javafx.bat) to ensure libraries are configured.
+2.  **Every Time**: Run [`run_app.bat`](file:///c:/Users/nuket/Desktop/Week%2012%20Project/WholeProject/run_app.bat) to compile and launch the application.
 
 ---
 
-## 🔮 Future Roadmap
-*   **Graphical Interface**: Transition from Console UI to JavaFX or Spring Boot Web UI.
-*   **Machine Learning**: Implement ML models to predict 1RM (One Rep Max) based on training history.
-*   **Social**: Add leaderboards and workout sharing features.
+## 📈 Future Roadmap
+- [ ] **Machine Learning**: Predict 1RM (One Rep Max) trends.
+- [ ] **Mobile Port**: Android/iOS integration via Gluon Mobile.
+- [ ] **Social API**: Leaderboards and workout sharing.
 
 ---
-
+*Created with focus on scientific training principles and professional software architecture.*
